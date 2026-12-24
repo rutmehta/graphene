@@ -45,7 +45,9 @@ extension AppState {
             blank = fresh.id
         }
         if let id = closed.tabID {
-            let shownElsewhere = library.states.contains { $0 !== self && ($0.activeSplit?.tabIDs ?? $0.activeTabID.map { [$0] } ?? []).contains(id) }
+            let shownElsewhere = library.states.contains { state in
+                state !== self && (state.activeSplit?.tabIDs ?? state.activeTabID.map { [$0] } ?? []).contains(id)
+            }
             if tabs.contains(where: { $0.id == id }) {
                 if !shownElsewhere { activate(id) }
             } else if let archiveID = archivedTabs.last(where: { $0.id == id })?.archiveID {
