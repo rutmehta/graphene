@@ -68,7 +68,7 @@ extension AppState {
             tab: tab.map(ObjectIdentifier.init), page: tab?.url != nil, loading: tab?.isLoading == true,
             back: tab?.canGoBack == true, forward: tab?.canGoForward == true,
             pinned: tab?.isPinned == true, favorite: tab?.isFavorite == true,
-            reopen: !archivedTabs.isEmpty, split: activeSplit?.tabIDs.count,
+            reopen: !archivedTabs.isEmpty, reopenWindow: canReopenClosedWindow, split: activeSplit?.tabIDs.count,
             branch: branch, branchCollapsed: branch.map(collapsedBranchIDs.contains) ?? false,
             spaces: spaces.prefix(9).map { CommandRegistryKey.SpaceName(id: $0.id, name: $0.name) }, spaceCount: spaces.count,
             today: today, looseToday: looseToday, findEmpty: findQuery.isEmpty,
@@ -126,6 +126,7 @@ extension AppState {
         add("close-tab", "Close Tab", "w", .command, "⌘W", enabled: tab != nil) { self.closeFromKeyboard(in: NSApp.keyWindow) }
         add("close-window", "Close Window", "w", [.command, .shift], "⇧⌘W") { NSApp.keyWindow?.performClose(nil) }
         add("reopen", "Reopen Closed Tab", "t", [.command, .shift], "⇧⌘T", enabled: !archivedTabs.isEmpty) { self.reopenClosedTab() }
+        add("reopen-window", "Reopen Closed Window", "t", [.command, .option, .shift], "⌥⇧⌘T", enabled: canReopenClosedWindow) { self.reopenClosedWindow() }
         add("location", "Open Location", "l", .command, "⌘L") { self.focusAddress() }
         add("stop", "Stop Loading", enabled: tab?.isLoading == true) { self.stop() }
         add("back", "Back", "[", .command, "⌘[", enabled: tab?.canGoBack == true) { self.goBack() }
@@ -316,6 +317,7 @@ struct CommandRegistryKey: Equatable {
     var tab: ObjectIdentifier?
     var page: Bool, loading: Bool, back: Bool, forward: Bool, pinned: Bool, favorite: Bool
     var reopen: Bool
+    var reopenWindow: Bool
     var split: Int?
     var branch: UUID?
     var branchCollapsed: Bool

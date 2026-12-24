@@ -78,7 +78,7 @@ struct GrapheneCommands: Commands {
             Menu("Site") { buttons(["site-controls", "boost", "zap", "clear-site"], actions) }
         }
         CommandMenu("History") {
-            buttons(["back", "forward", "home", "archive", "reopen"], actions)
+            buttons(["back", "forward", "home", "archive", "reopen", "reopen-window"], actions)
             Menu("Recently Closed") {
                 ForEach(Array(app.archivedTabs.suffix(20).reversed()), id: \.archiveID) { entry in
                     Button(entry.title ?? entry.url ?? "Tab") { if let id = entry.archiveID { app.restoreArchive(id) } }

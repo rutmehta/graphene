@@ -42,6 +42,7 @@ final class WindowState: ObservableObject {
                 guard let self else { return }
                 if BrowserFocus.shared.app === self.app { BrowserFocus.shared.app = nil; BrowserFocus.shared.window = nil }
                 self.app.closePeek()
+                self.app.recordClosedWindow(frame: self.window?.frame)
                 self.app.persist()
                 self.app.activeTabID = nil
                 if self.app.isPrivate {
@@ -99,6 +100,15 @@ final class BrowserWindows: NSObject, NSWindowDelegate {
         window.title = "Graphene"; window.isReleasedWhenClosed = false; window.delegate = self
         window.contentView = NSHostingView(rootView: BrowserWindowRoot(state: self.state).environmentObject(mail))
         state.attach(window)
+    }
+    /// Reopen Closed Window: a new window sharing the library, showing what the closed one did.
+    static func reopen(_ closed: ClosedWindow, sharing app: AppState) {
+        let state = AppState(sharing: app)
+        state.restoreWindow(closed)
+        let controller = BrowserWindows(app: state)
+        controllers[controller.window.windowNumber] = controller
+        if let frame = closed.frame { controller.window.setFrame(frame, display: false) } else { controller.window.center() }
+        controller.window.makeKeyAndOrderFront(nil)
     }
     func windowWillClose(_ notification: Notification) { Self.controllers[window.windowNumber] = nil }
 }
