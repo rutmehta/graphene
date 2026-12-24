@@ -15,6 +15,8 @@ final class BrowserLibrary: ObservableObject {
     /// The `archiveRevision` last handed to the session writer (-1: none yet).
     var savedArchiveRevision = -1
     @Published var splits: [TabSplit] = []
+    /// Windows closed this launch, oldest first (`AppState+ClosedWindows.swift`).
+    @Published var closedWindows: [ClosedWindow] = []
     @Published var excludedHosts: Set<String> = []
     @Published var pausedSpaces: Set<UUID> = []
     @Published var archiveHours: Double = 12
